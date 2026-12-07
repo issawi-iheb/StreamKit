@@ -19,6 +19,9 @@ jobs:
       - name: Run Swift package tests
         run: swift test
 
+      - name: Build StreamKit for iOS 18 deployment
+        run: swift build --triple arm64-apple-ios18.0
+
       - name: Run demo unit and UI tests
         run: >-
           xcodebuild -quiet
