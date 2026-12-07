@@ -602,17 +602,25 @@ See the [advertising architecture](Documentation/Architecture.md#advertising-arc
 - [Playback State Machine](Documentation/PlaybackStateMachine.md) - Intent vs Phase details
 - [Multi-Player Architecture](Documentation/MultiPlayerArchitecture.md) - Instance isolation
 - [FairPlay Streaming Integration](Documentation/FairPlayIntegration.md) - Provider contract and protected HLS flow
+- [Supported Platforms and Release Policy](Documentation/ReleasePolicy.md) - Initial feature scope, API stability, and release gates
+- [Changelog](CHANGELOG.md) - Changes awaiting the next tagged release
 - [Current Branch Code Audit](AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md) - Current findings, fixed status, and validation limits
 - [Demo Application](Examples/StreamKitDemo/) - Complete integration examples
 
 ## Current Limitations
 
-- iOS only (no macOS/tvOS/watchOS support)
+- iOS 18+ package; iPhone is the initial stable-release device target. iPad is
+  not certified yet. No macOS/tvOS/watchOS package support.
 - AVFoundation-based playback only
 - No StreamKit-designed custom controls; use the managed AVKit view or build app-owned controls with `StreamVideoView`
 - No ad vendor dependency in core. HLS interstitial monitoring and provider-neutral client-side orchestration are implemented; Google IMA is an optional package. Public IMA and HLS sample flows have been checked on iPhone 12 across the managed, AVKit, and custom video surfaces. Production ad tags and broader device/OS acceptance still need verification.
 - StreamKit does not provide a full playback-controls UI or set a package-wide orientation policy. Pair `StreamVideoView` with `StreamPictureInPictureController` for app-owned controls, or use `StreamAVPlayerView` for AVKit's standard controls. The demo requests landscape for its custom fullscreen mode.
-- Offline playback requires application-level file handling
+- No offline download manager or persistent FairPlay key support. Applications
+  can play media files already accessible to AVFoundation, but StreamKit does
+  not manage downloads or offline licenses.
+- Google Cast, a built-in VAST/VMAP scheduler, vendor-specific SSAI/DAI modules,
+  and a bundled analytics exporter are outside the initial release scope; see
+  the [release policy](Documentation/ReleasePolicy.md).
 
 ## Example Application
 

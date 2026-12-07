@@ -35,8 +35,9 @@ separate integration boundaries for DRM and advertising.
 
 ### Product decisions and deferred capabilities
 - Ads: HLS interstitials and provider-neutral client-side ads are implemented; Google IMA is supplied by the optional `StreamKitIMA` adapter. Seek/ad-break race handling and raw IMA message redaction are implemented. Real-provider acceptance across surfaces and broader lifecycle coverage remain tracked in the [current code audit](AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md).
-- Offline playback: scope downloads, storage policy, persistent FairPlay keys, and renewal together; do not treat offline keys as a small extension to online FairPlay.
-- Playlists, cross-platform backends, and vendor analytics integrations remain separate proposals until product requirements justify them.
+- Initial stable-release scope: defer offline downloads/persistent FairPlay, Google Cast, a built-in VAST/VMAP scheduler, vendor-specific SSAI/DAI integrations, and a bundled analytics exporter. Keep the existing provider-neutral ad interface, optional IMA adapter, HLS interstitial path, and app-consumable diagnostics/AVMetrics streams.
+- Revisit deferred features only when a product requirement and an owner for their ongoing integration, validation, and support are identified. Offline playback still requires downloads, storage policy, persistent FairPlay keys, and license renewal to be designed together.
+- Playlists and cross-platform backends remain separate proposals until product requirements justify them.
 
 ## PHASE 1 — Core stabilization and production readiness
 
@@ -153,14 +154,14 @@ separate integration boundaries for DRM and advertising.
 ## PHASE 6 — Commercial SDK readiness
 
 ### ACCEPTANCE CRITERIA:
-- Public API defined with compatibility policy
+- **Documented; pending product review and stable release** — Initial product scope, iOS/toolchain support declaration, API compatibility/deprecation policy, versioning, changelog rules, and release gates are in [ReleasePolicy.md](Documentation/ReleasePolicy.md). StreamKit remains pre-1.0; this checkout has no release tags.
 - Integration documentation and SwiftUI/UIKit examples provided
 - DRM and advertising documentation completed
 - CI pipeline and end-to-end tests established
 - **Partial** — GitHub Actions runs package tests, the iOS 18 cross-build, and demo/UI tests on pull requests and pushes to `main`. Previous hosted runs do not verify the latest branch; this feature branch has no hosted run because its workflow is pull-request-triggered. End-to-end playback tests remain outstanding.
-- Semantic versioning and release process defined
+- **Documented; no stable release published** — Semantic versioning and release checklist are defined in [ReleasePolicy.md](Documentation/ReleasePolicy.md); no release tags are present in this checkout.
 - Licensing and distribution review completed
-- Migration and deprecation policy established
+- **Documented; no stable API promise yet** — Deprecation and migration policy for 1.0+ is defined in [ReleasePolicy.md](Documentation/ReleasePolicy.md).
 
 ## DOCUMENTATION RULES
 
