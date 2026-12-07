@@ -1,6 +1,6 @@
 # StreamKit Roadmap
 
-> **Current code status — 2026-11-12:** Advertising has a provider-neutral client-side contract, an optional Google IMA adapter, and a separate HLS interstitial path. The fullscreen-exit fix is committed in `935cc42`, passed on iPhone 12 / iOS 27.0.1, and is pinned by the demo lockfile. Managed views mount the client-side ad host automatically; direct AVKit and custom video surfaces require the host app to mount it. The seek/ad-break race has a package fix and regression tests, and raw IMA error text is no longer logged. Public IMA and HLS samples now pass focused checks across all three demo surfaces on iPhone 12 / iOS 27.0.1; production tags and broader OS/device acceptance remain open. See [the current branch code audit](AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md) and [advertising architecture](Documentation/Architecture.md#advertising-architecture).
+> **Current code status — 2026-12-07:** Advertising has a provider-neutral client-side contract, an optional Google IMA adapter, and a separate HLS interstitial path. The fullscreen-exit fix is committed in `935cc42`, passed on iPhone 12 / iOS 27.0.1, and is pinned by the demo lockfile. Managed views mount the client-side ad host automatically; direct AVKit and custom video surfaces require the host app to mount it. The seek/ad-break race has a package fix and regression tests, and raw IMA error text is no longer logged. Public IMA and HLS samples passed focused checks across all three demo surfaces on iPhone 12 / iOS 27.0.1 on 2026-11-12; production tags and broader OS/device acceptance remain open. See [advertising architecture](Documentation/Architecture.md#advertising-architecture).
 
 ## PROJECT GOAL
 
@@ -72,19 +72,19 @@ separate integration boundaries for DRM and advertising.
 - **Implemented and unit-tested** — Autoplay now waits for AVFoundation's observed playing/waiting state before reporting the phase. Initial AVPlayer paused events during loading are filtered. Authenticated requests use only explicitly configured cookies, not shared app cookie storage; bearer token-provider cancellation remains cancellation.
 - **Implemented and package-tested** — Controller play/pause command generations prevent stale async completions from overwriting newer controller state. This does not provide a general serialization queue for arbitrary future asynchronous playback engines.
 - **Implemented and build-verified** — The standalone demo retains controller and custom PiP ownership in a route-independent playback session until route exit and PiP stop. Physical-device PiP behavior has been user-verified; dedicated session lifecycle tests and broader device/OS coverage remain outstanding.
-- **CI updated; hosted run pending** — GitHub Actions now runs the demo and UI tests on an iPhone 17 Pro simulator instead of only compiling the test bundle. Local simulator verification passes; the updated workflow still needs a hosted run.
+- **CI updated; current branch not yet hosted-verified** — GitHub Actions runs package tests, an iOS 18 cross-build, and demo/UI tests on an iPhone 17 Pro simulator for pull requests and pushes to `main`. Feature-branch pushes alone do not trigger this workflow. The current branch has no hosted run; the new UI test target compiled locally, but its runtime assertions have not run.
 - **Implemented** — Public `StreamAVPlayerView` presents the same controller through `AVPlayerViewController` with system playback/PiP/AirPlay controls and opt-in automatic PiP. The demo has a separate AVKit/PiP entry, configures playback audio, and requests landscape for custom fullscreen. PiP and fullscreen flows were user-verified on a physical device; broader device and OS acceptance remains open.
 
 ### NEXT:
-- **Implemented; build/UI validation pending** — Added shared diagnostics to Live/DVR, audio, bearer-authenticated playback, and both concurrent-player cards. Each concurrent-player history is labeled with its controller identity.
+- **Implemented; UI runtime validation pending** — Shared diagnostics are connected on Live/DVR, audio, bearer-authenticated playback, IMA/HLS, managed, standalone, and AVKit/PiP routes. Each concurrent-player history is labeled with its player identity. A UI test now checks the two identities separately; the test compiled but has not run on a simulator or device in this pass.
 - Exercise AVMetrics request and playback-summary reporting on a physical iOS 18+ device, then record which metrics are available for the supported stream types.
 - When protected-stream test materials are available, verify bearer authentication against a controlled HTTPS HLS origin: master and child playlists, segments, keys, ranges, redirects, token refresh, and cancellation on iOS. Public samples do not provide reusable bearer-protected media.
 - Validate failure mappings against representative real AVFoundation failures and refine unmapped cases.
 - Verify user pause during a real interruption, background playback, other interruption sources, cancellation, and audio routing on iOS 18+ devices and additional supported OS versions. Siri interruption and automatic resumption were confirmed on the user's iPhone running iOS 26.5.
 - Define and verify audio-focus behavior when multiple controllers have play intent; decide whether the host or StreamKit coordinates which controller resumes.
-- The demo target is currently set to iOS 26.5 to allow installation on the user's iOS 26.5 device. Verify the package's iOS 18 minimum in CI and on a device running iOS 18.
+- The demo target is currently set to iOS 26.5 to allow installation on the user's iOS 26.5 device. A local `arm64-apple-ios18.0` package cross-build passes on this branch and is now part of CI; hosted CI and a physical device running iOS 18 remain unverified.
 - Make the audio-session sample's deactivation/ownership behavior explicit when leaving the example screen.
-- Run the updated simulator test action in hosted CI and add leave/reopen lifecycle coverage; the current eight demo tests cover menu navigation, fullscreen enter/exit, and input presentation but not repeated leave/reopen or system PiP lifecycle.
+- Run the updated simulator test action in hosted CI. UI coverage now includes diagnostics player identity, route restoration, fullscreen entry/exit, and input presentation; system PiP behavior still needs physical-device lifecycle verification.
 - Extend physical-device verification across supported OS versions and iPhone/iPad form factors, including PiP background transition and route restoration. The current device has been checked for PiP start/playback/dismissal and fullscreen orientation/control restoration; simulator tests alone cannot verify system PiP behavior.
 - Keep the custom-layer `StreamPictureInPictureController` lifecycle and AVKit-backed PiP/restoration paths clearly documented as separate integration options; avoid treating AVKit's standard UI as the only PiP path.
 - Profile lifecycle cleanup and playback behavior with real HLS and progressive media.
@@ -113,7 +113,7 @@ separate integration boundaries for DRM and advertising.
 - **Implemented and package-tested** — Per-controller bounded replay and independent async subscribers. Late subscribers receive recent history, including startup from `StreamPlayerSession`; slow-consumer drops are detectable through sequence gaps. Delivery is best-effort and is not durable.
 - **Implemented and demo-build verified** — The Axinom sample report consumes the public diagnostics stream and excludes arbitrary provider response text, request hosts, credential length, URLs, and DRM payloads.
 - **Implemented and committed** — iOS 18+ AVMetrics enrichment through a separate bounded metrics stream. Vendor analytics adapters, persistence/upload, and a public report builder remain deferred.
-- **Partial demo integration** — Shared diagnostics panels are available from the managed, custom-controls, and AVKit/PiP routes. The FairPlay route includes its provider-specific request report. Live/DVR, multiple-player, audio, and bearer routes do not yet expose the shared diagnostics view; the multiple-player screen also needs a decision about per-controller versus combined presentation.
+- **Implemented; runtime UI check pending** — Shared diagnostics panels are connected to managed, standalone, AVKit/PiP, Live/DVR, audio, bearer-authenticated, IMA/HLS, and concurrent-player routes. FairPlay also has a provider-specific request report. The concurrent-player view gives each controller its own labeled history; a UI regression test was added, but it has not yet run on a simulator or device.
 - **Compatibility note** — The existing optional FairPlay callback remains unchanged and still exposes its error domain and code. The new common event stream includes the numeric error code only.
 
 ### ACCEPTANCE CRITERIA:
@@ -157,7 +157,7 @@ separate integration boundaries for DRM and advertising.
 - Integration documentation and SwiftUI/UIKit examples provided
 - DRM and advertising documentation completed
 - CI pipeline and end-to-end tests established
-- **Partial** — GitHub Actions has a successful hosted run for package tests and demo/UI-test-bundle compilation. End-to-end playback tests remain outstanding.
+- **Partial** — GitHub Actions runs package tests, the iOS 18 cross-build, and demo/UI tests on pull requests and pushes to `main`. Previous hosted runs do not verify the latest branch; this feature branch has no hosted run because its workflow is pull-request-triggered. End-to-end playback tests remain outstanding.
 - Semantic versioning and release process defined
 - Licensing and distribution review completed
 - Migration and deprecation policy established
@@ -176,8 +176,9 @@ separate integration boundaries for DRM and advertising.
 
 ## CURRENT STATUS
 
-- **Latest implementation commit**: `42e805c` (`Fix seek races during client-side ad breaks`) on `ads/discovery`.
-- **Current phase**: Phase 3 — normalized lifecycle diagnostics and iOS 18+ AVMetrics enrichment are implemented. Analytics-provider integrations remain deferred. Shared diagnostics UI is available on managed, custom-controls, and AVKit/PiP routes; FairPlay has its own request report. Additional example routes remain to be wired. Phase 1 production-readiness and Phase 2 provider-specific acceptance gaps remain open.
-- **Latest local verification (2026-11-12)**: 26 focused package tests passed across ad-break, client-side integration, and ad-coordinator suites. Focused IMA and HLS sample UI tests passed across Managed, Advanced, and AVKit on iPhone 12 / iOS 27.0.1; the Xcode demo resolution used StreamKit `935cc42` and StreamKitIMA `f6e8c6b`. Production tags and other device/OS combinations were not tested.
-- **Current audit**: [AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md](AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md) is the single current source-based audit. Production-readiness work remains open as listed in that report.
+- **Latest implementation commit**: `6ba00df` (`Add iOS 18 CI build and diagnostics UI coverage`) on `refactor/ios18-ci-diagnostics-ui`.
+- **Current phase**: Phase 3 — normalized lifecycle diagnostics and iOS 18+ AVMetrics enrichment are implemented. Shared diagnostics are connected across the demo playback routes; FairPlay also has a provider-specific report. Analytics-provider integrations remain deferred. Phase 1 production-readiness and provider-specific acceptance gaps remain open.
+- **Latest local verification (2026-12-07)**: The iOS 18 package cross-build and generic iOS demo `build-for-testing` passed, including compilation of the new multi-player diagnostics UI test. The test did not run because the UI-test runner lacked a provisioning profile and simulator services were unavailable. The full package suite could not run because the local sandbox blocked SwiftPM. No hosted run exists for this branch yet.
+- **Advertising device verification (2026-11-12)**: Focused IMA and HLS sample UI checks passed across Managed, Advanced, and AVKit on iPhone 12 / iOS 27.0.1; the demo resolution used StreamKit `935cc42` and StreamKitIMA `f6e8c6b`. Production tags and other device/OS combinations were not tested.
+- **Audit reference**: [AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md](AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md) records the source-based advertising audit. Treat older roadmap statements as historical when they conflict with the current source and tests.
 - **Next milestone**: Complete the Reliability and developer observability target above. Ads and offline playback remain product decisions, not assumed feature-parity commitments.
