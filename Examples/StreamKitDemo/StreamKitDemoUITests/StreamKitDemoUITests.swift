@@ -62,6 +62,30 @@ final class StreamKitDemoUITests: XCTestCase {
     }
 
     @MainActor
+    func testConcurrentPlayersExposeSeparateDiagnosticsHistories() throws {
+        let app = XCUIApplication()
+        app.launch()
+        tapMenuEntry("demo.concurrent-players", in: app)
+
+        let playerOneButton = app.buttons["playback-diagnostics-button-player-1"]
+        revealAndTap(playerOneButton, in: app)
+        XCTAssertTrue(
+            app.staticTexts["This history belongs to Player 1. Its event sequence is scoped to this player."]
+                .waitForExistence(timeout: 5)
+        )
+        XCTAssertTrue(app.navigationBars["Player 1 Diagnostics"].exists)
+        app.buttons["Done"].tap()
+
+        let playerTwoButton = app.buttons["playback-diagnostics-button-player-2"]
+        revealAndTap(playerTwoButton, in: app)
+        XCTAssertTrue(
+            app.staticTexts["This history belongs to Player 2. Its event sequence is scoped to this player."]
+                .waitForExistence(timeout: 5)
+        )
+        XCTAssertTrue(app.navigationBars["Player 2 Diagnostics"].exists)
+    }
+
+    @MainActor
     func testAxinomFairPlayExampleShowsLiveTestInputs() throws {
         let app = XCUIApplication()
         app.launch()

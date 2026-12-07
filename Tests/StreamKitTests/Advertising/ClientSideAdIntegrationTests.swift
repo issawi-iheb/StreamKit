@@ -94,6 +94,116 @@ struct ClientSideAdIntegrationTests {
         #expect(replacementSession.isInvalidated)
     }
 
+    @Test("No-fill decision lets content play without an active ad break")
+    func noFillDecisionAllowsContentPlayback() async throws {
+        let provider = ControlledAdProvider()
+        let engine = MockPlaybackEngine()
+        let controller = StreamPlayerController(
+            configuration: PlayerConfiguration(autoplay: false),
+            engine: engine
+        )
+        var diagnostics = controller.diagnosticEvents.makeAsyncIterator()
+
+        let load = controller.load(source(using: provider, name: "no-fill"))
+        await engine.waitForLoad(id: 1)
+        engine.completeLoad(id: 1)
+        await provider.waitForSessionCount(1)
+
+        let session = provider.sessions[0]
+        session.emit(.ready(hasPreRoll: false))
+        try await load.waitUntilReady()
+        try await controller.play()
+
+        #expect(engine.isPlaying)
+        #expect(controller.snapshot.adBreak == nil)
+        #expect((await diagnostics.next())?.kind == .loadStarted)
+        #expect((await diagnostics.next())?.kind == .ready)
+
+        await controller.shutdown()
+    }
+
+    @Test("Provider failure during an ad break resumes content and reports a safe code")
+    func providerFailureDuringBreakResumesContent() async throws {
+        let provider = ControlledAdProvider()
+        let engine = MockPlaybackEngine()
+        let controller = StreamPlayerController(
+            configuration: PlayerConfiguration(autoplay: false),
+            engine: engine
+        )
+        var diagnostics = controller.diagnosticEvents.makeAsyncIterator()
+
+        let load = controller.load(source(using: provider, name: "failure"))
+        await engine.waitForLoad(id: 1)
+        engine.completeLoad(id: 1)
+        await provider.waitForSessionCount(1)
+
+        let session = provider.sessions[0]
+        session.emit(.ready(hasPreRoll: false))
+        try await load.waitUntilReady()
+        try await controller.play()
+        #expect(engine.isPlaying)
+
+        session.emit(.breakStarted(ClientSideAdBreakInfo(cuePoint: 12)))
+        await waitUntil { controller.snapshot.adBreak != nil }
+        await waitUntil { engine.pauseCallCount > 0 }
+        #expect(!engine.isPlaying)
+
+        session.emit(.failed(ClientSideAdFailure(code: .requestFailed)))
+        await waitUntil {
+            controller.snapshot.adBreak == nil && engine.isPlaying
+        }
+
+        #expect(controller.snapshot.adBreak == nil)
+        #expect(engine.isPlaying)
+        #expect((await diagnostics.next())?.kind == .loadStarted)
+        #expect((await diagnostics.next())?.kind == .ready)
+        #expect((await diagnostics.next())?.kind == .adBreakBegan(.clientSide))
+        #expect((await diagnostics.next())?.kind == .clientSideAdFailed(.requestFailed))
+        #expect((await diagnostics.next())?.kind == .adBreakEnded(.clientSide))
+
+        await controller.shutdown()
+        #expect(session.isInvalidated)
+    }
+
+    @Test("Provider construction failure is redacted and does not fail content loading")
+    func providerConstructionFailureIsRedactedAndFailsOpen() async throws {
+        let engine = MockPlaybackEngine()
+        let controller = StreamPlayerController(
+            configuration: PlayerConfiguration(autoplay: false),
+            engine: engine
+        )
+        var diagnostics = controller.diagnosticEvents.makeAsyncIterator()
+        let source = MediaSource(
+            url: URL(string: "https://media.example.com/construction-failure.m3u8")!,
+            adMode: .clientSide(
+                ClientSideAdConfiguration(
+                    request: ClientSideAdRequest(
+                        tagURL: URL(string: "https://ads.example.com/private-tag")!
+                    ),
+                    provider: ThrowingAdProvider()
+                )
+            )
+        )
+
+        let load = controller.load(source)
+        await engine.waitForLoad(id: 1)
+        engine.completeLoad(id: 1)
+        try await load.waitUntilReady()
+
+        #expect(controller.snapshot.phase == .ready)
+        #expect(controller.snapshot.failure == nil)
+
+        var eventKinds: [PlaybackDiagnosticEvent.Kind] = []
+        for _ in 0..<3 {
+            guard let event = await diagnostics.next() else { break }
+            eventKinds.append(event.kind)
+        }
+        #expect(eventKinds.contains(.clientSideAdFailed(.unknown)))
+        #expect(!eventKinds.contains(.clientSideAdFailed(.requestFailed)))
+
+        await controller.shutdown()
+    }
+
     private func source(
         using provider: ControlledAdProvider,
         name: String
@@ -190,5 +300,21 @@ private final class ControlledAdSession: ClientSideAdSession {
         guard !isInvalidated else { return }
         isInvalidated = true
         continuation.finish()
+    }
+}
+
+@MainActor
+private final class ThrowingAdProvider: ClientSideAdProvider {
+    func makeSession(
+        for request: ClientSideAdRequest,
+        context: ClientSideAdSessionContext
+    ) throws -> any ClientSideAdSession {
+        throw ProviderConstructionError()
+    }
+}
+
+private struct ProviderConstructionError: LocalizedError, Sendable {
+    var errorDescription: String? {
+        "Ad response contained a private targeting token."
     }
 }
