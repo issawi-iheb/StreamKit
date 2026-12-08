@@ -4,7 +4,7 @@
 
 ## PROJECT GOAL
 
-StreamKit is a reusable, production-grade iOS media-player SDK built on
+StreamKit is a reusable, production-grade iOS and tvOS media-player SDK built on
 AVFoundation. It should support multiple simultaneous player instances,
 own playback orchestration and normalized state/events/errors, and provide
 separate integration boundaries for DRM and advertising.
@@ -26,6 +26,7 @@ separate integration boundaries for DRM and advertising.
 - Validate bearer-authenticated HLS against a controlled origin, including child resources, byte ranges, redirects, token refresh, and cancellation; validate FairPlay renewal, expiry/failure, and source replacement with provider materials.
 - Exercise AVMetrics on a physical iOS 18+ device and document which normalized metrics are available and how consumers should interpret them.
 - Establish API compatibility, versioning, and release expectations before describing the SDK as production-ready.
+- Bring up tvOS 18 package support across the managed, AVKit, custom-rendering, PiP, and audio-interruption APIs; build validation passes locally, while Apple TV runtime and adapter acceptance remain open.
 
 ### Exit criteria
 - CI covers the package minimum and current supported simulator runtime; device-only PiP, audio, and FairPlay results are explicitly recorded.
@@ -179,7 +180,8 @@ separate integration boundaries for DRM and advertising.
 
 - **Latest implementation commit**: `6ba00df` (`Add iOS 18 CI build and diagnostics UI coverage`) on `refactor/ios18-ci-diagnostics-ui`.
 - **Current phase**: Phase 3 — normalized lifecycle diagnostics and iOS 18+ AVMetrics enrichment are implemented. Shared diagnostics are connected across the demo playback routes; FairPlay also has a provider-specific report. Analytics-provider integrations remain deferred. Phase 1 production-readiness and provider-specific acceptance gaps remain open.
+- **tvOS bring-up (in progress)**: The package and managed, AVKit, custom-rendering, audio-interruption, and PiP APIs compile for tvOS 18. A separate Apple TV showcase now demonstrates native AVKit and custom remote-focused controls. Apple TV runtime, focus, PiP, and IMA adapter checks remain open.
 - **Latest local verification (2026-12-07)**: The iOS 18 package cross-build and generic iOS demo `build-for-testing` passed, including compilation of the new multi-player diagnostics UI test. The test did not run because the UI-test runner lacked a provisioning profile and simulator services were unavailable. The full package suite could not run because the local sandbox blocked SwiftPM. No hosted run exists for this branch yet.
 - **Advertising device verification (2026-11-12)**: Focused IMA and HLS sample UI checks passed across Managed, Advanced, and AVKit on iPhone 12 / iOS 27.0.1; the demo resolution used StreamKit `935cc42` and StreamKitIMA `f6e8c6b`. Production tags and other device/OS combinations were not tested.
 - **Audit reference**: [AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md](AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md) records the source-based advertising audit. Treat older roadmap statements as historical when they conflict with the current source and tests.
-- **Next milestone**: Complete the Reliability and developer observability target above. Ads and offline playback remain product decisions, not assumed feature-parity commitments.
+- **Next milestone**: Complete the Reliability and developer observability target above, while validating the tvOS 18 package surface on Apple TV. Ads and offline playback remain product decisions, not assumed feature-parity commitments.

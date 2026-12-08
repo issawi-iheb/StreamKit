@@ -1,6 +1,6 @@
 import Foundation
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 import AVFAudio
 #endif
 
@@ -28,7 +28,7 @@ final class SystemAudioInterruptionSource: AudioInterruptionSource {
         events = AsyncStream { capturedContinuation = $0 }
         continuation = capturedContinuation
 
-        #if os(iOS)
+        #if os(iOS) || os(tvOS)
         observer = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification,
             object: AVAudioSession.sharedInstance(),
@@ -50,7 +50,7 @@ final class SystemAudioInterruptionSource: AudioInterruptionSource {
         continuation.finish()
     }
 
-    #if os(iOS)
+    #if os(iOS) || os(tvOS)
     nonisolated private static func event(from notification: Notification) -> AudioSessionInterruption? {
         guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: rawType)

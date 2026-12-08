@@ -72,7 +72,7 @@ extension AVFoundationPlaybackEngine {
             generation: engineGeneration,
             presentationKind: source.presentationKind
         )
-        if #available(macOS 15, iOS 18, *) {
+        if #available(macOS 15, iOS 18, tvOS 18, *) {
             installMetricsObserver(
                 for: item,
                 engineGeneration: engineGeneration,

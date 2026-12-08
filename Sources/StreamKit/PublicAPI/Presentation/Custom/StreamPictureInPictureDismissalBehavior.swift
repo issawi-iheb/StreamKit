@@ -6,7 +6,7 @@
 //
 
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 import UIKit
 
 public enum StreamPictureInPictureDismissalBehavior: Equatable, Sendable {

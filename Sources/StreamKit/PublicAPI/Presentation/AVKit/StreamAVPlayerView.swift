@@ -3,7 +3,7 @@
 //  StreamKit
 //
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 
 import AVKit
 import Combine
@@ -34,7 +34,9 @@ public final class StreamAVPlayerPresentationController: NSObject, ObservableObj
     private var playbackStateTask: Task<Void, Never>?
     private let isApplicationInBackground: @MainActor () -> Bool
     private var stopRequestedByHost = false
+#if os(iOS)
     private var fullscreenExitObservation: NSKeyValueObservation?
+#endif
 
     public convenience init(
         restorationHandler: @escaping StreamPictureInPictureRestorationHandler
@@ -147,6 +149,7 @@ public final class StreamAVPlayerPresentationController: NSObject, ObservableObj
 }
 
 extension StreamAVPlayerPresentationController: AVPlayerViewControllerDelegate {
+#if os(iOS)
     public func playerViewController(
         _ playerViewController: AVPlayerViewController,
         willEndFullScreenPresentationWithAnimationCoordinator coordinator: UIViewControllerTransitionCoordinator
@@ -193,6 +196,7 @@ extension StreamAVPlayerPresentationController: AVPlayerViewControllerDelegate {
             }
         }
     }
+#endif
     
     public func playerViewController(
         _ playerViewController: AVPlayerViewController,
@@ -310,6 +314,8 @@ public struct StreamAVPlayerView: UIViewControllerRepresentable {
     private let presentationController: StreamAVPlayerPresentationController
     private let automaticallyStartsPictureInPictureWhenLeavingApp: Bool
 
+    /// `automaticallyStartsPictureInPictureWhenLeavingApp` applies on iOS.
+    /// tvOS leaves PiP entry to the system player's controls.
     public init(
         controller: StreamPlayerController,
         presentationController: StreamAVPlayerPresentationController,
@@ -329,8 +335,10 @@ public struct StreamAVPlayerView: UIViewControllerRepresentable {
         let viewController = AVPlayerViewController()
         viewController.player = controller.renderingPlayer
         viewController.allowsPictureInPicturePlayback = true
+#if os(iOS)
         viewController.canStartPictureInPictureAutomaticallyFromInline =
             automaticallyStartsPictureInPictureWhenLeavingApp
+#endif
         context.coordinator.bind(to: controller)
         context.coordinator.attach(viewController)
         return viewController
@@ -341,8 +349,10 @@ public struct StreamAVPlayerView: UIViewControllerRepresentable {
         context: Context
     ) {
         context.coordinator.updatePlayer(controller.renderingPlayer, on: viewController)
+#if os(iOS)
         viewController.canStartPictureInPictureAutomaticallyFromInline =
             automaticallyStartsPictureInPictureWhenLeavingApp
+#endif
         context.coordinator.bind(to: controller)
         context.coordinator.attach(viewController)
     }

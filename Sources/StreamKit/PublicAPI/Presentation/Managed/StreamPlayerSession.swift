@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 
 import Combine
 import Foundation
@@ -31,6 +31,7 @@ public final class StreamPlayerSession: ObservableObject {
     public let presentationController: StreamAVPlayerPresentationController
 
     /// Whether AVKit should start PiP automatically when the app backgrounds.
+    /// Applies on iOS; tvOS leaves PiP entry to the system player interface.
     public let automaticallyStartsPictureInPictureWhenLeavingApp: Bool
 
     /// The latest playback state.

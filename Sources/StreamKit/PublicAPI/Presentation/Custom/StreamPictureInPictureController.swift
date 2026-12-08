@@ -4,7 +4,7 @@
 //
 
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 
 import AVFoundation
 import AVKit

@@ -22,6 +22,20 @@ jobs:
       - name: Build StreamKit for iOS 18 deployment
         run: swift build --triple arm64-apple-ios18.0
 
+      - name: Build StreamKit for tvOS 18 deployment
+        run: swift build --triple arm64-apple-tvos18.0
+
+      - name: Build the tvOS showcase app
+        run: >-
+          xcodebuild -quiet
+          -project Examples/StreamKitTVOSShowcase/StreamKitTVOSShowcase.xcodeproj
+          -scheme StreamKitTVOSShowcase
+          -sdk appletvsimulator
+          -destination 'generic/platform=tvOS Simulator'
+          -derivedDataPath /tmp/StreamKitTVOSShowcaseDerivedData
+          CODE_SIGNING_ALLOWED=NO
+          build
+
       - name: Run demo unit and UI tests
         run: >-
           xcodebuild -quiet

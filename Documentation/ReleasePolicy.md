@@ -34,20 +34,21 @@ ongoing support are identified.
 
 | Item | Contract |
 | --- | --- |
-| Platform | iOS 18.0 and later |
+| Platform | iOS 18.0 and later; tvOS 18.0 and later (bring-up in progress) |
 | Swift tools version | 6.4 |
 | Device support | iPhone is the 1.0 support target. iPad builds against the iOS package target but is not included in the support promise until its layout and lifecycle validation is recorded. |
-| Other Apple platforms | macOS, tvOS, and watchOS are not supported package platforms. |
+| Other Apple platforms | macOS and watchOS are not supported. The tvOS package target compiles, but is not yet a certified runtime support promise. |
 
-The package declares `.iOS(.v18)` in `Package.swift`. A deployment-target
-cross-build verifies compilation against iOS 18 APIs; it does not verify runtime
-behavior on an iOS 18 device or simulator.
+The package declares `.iOS(.v18)` and `.tvOS(.v18)` in `Package.swift`. CI
+cross-builds both deployment targets; these builds verify SDK availability but
+do not verify runtime behavior on an iOS device/simulator or Apple TV.
 
 | Validation tier | Required evidence | Current status |
 | --- | --- | --- |
 | Minimum OS | Run package and demo checks on an iPhone running iOS 18 | Cross-build only; runtime check is open |
 | Current OS | Run CI demo/UI tests on the configured current iPhone simulator and record one current-iOS physical iPhone smoke test | The workflow targets iPhone 17 Pro; this branch has no hosted run. Physical checks are limited to the scenarios recorded in `ROADMAP.md`. |
 | iPad | Run layout, rotation, playback, and PiP checks before adding iPad to the support promise | Not yet certified |
+| tvOS | Build the tvOS 18 package target, then run playback, focus/remote controls, AVKit PiP, custom rendering, and supported ad flows on Apple TV | tvOS 18 compile passes locally; device/runtime acceptance is open |
 
 ## API stability and versioning
 
@@ -60,8 +61,8 @@ Starting at `1.0.0`, releases follow Semantic Versioning:
 - **Patch** releases fix defects or security issues without intentionally
   changing the public API.
 - **Minor** releases add source-compatible public APIs and capabilities.
-- **Major** releases may remove or change public APIs or raise the minimum iOS
-  version.
+- **Major** releases may remove or change public APIs or raise a supported
+  platform's minimum OS version.
 
 For stable releases, a public API scheduled for removal must first be marked
 deprecated and documented, with removal reserved for a major release. Security
@@ -73,8 +74,8 @@ the reason and migration path.
 Every pull request and release candidate must pass the repository CI workflow:
 
 1. `swift test` for the package test target.
-2. `swift build --triple arm64-apple-ios18.0` for the minimum deployment target.
-3. Demo unit and UI tests on the configured current iPhone simulator runtime.
+2. `swift build --triple arm64-apple-ios18.0` and `swift build --triple arm64-apple-tvos18.0` for the minimum deployment targets.
+3. Demo unit and UI tests on the configured current iPhone simulator runtime, plus a generic tvOS Simulator build of the Apple TV showcase.
 
 Before a stable release, also record a physical-device smoke check on an iPhone
 running the minimum supported iOS version and on a current supported iOS
@@ -83,9 +84,11 @@ audio interruption recovery, and PiP entry/exit. FairPlay and advertising
 acceptance must use the provider/sample scenarios listed in the release notes;
 mock tests and simulator runs alone do not count as provider/device acceptance.
 
-The current workflow builds for the iOS 18 deployment target and runs demo/UI
-tests on an iPhone 17 Pro simulator. It does not currently run an iOS 18 runtime
-simulator or a physical-device test. Those checks remain open release criteria.
+The workflow builds for the iOS 18 and tvOS 18 deployment targets, runs demo/UI
+tests on an iPhone 17 Pro simulator, and compiles the Apple TV showcase for a
+generic tvOS Simulator destination. It does not currently run an iOS 18 or tvOS
+runtime simulator or a physical-device test. Those checks remain open release
+criteria.
 
 ## Release notes and support
 

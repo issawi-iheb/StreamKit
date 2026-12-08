@@ -23,9 +23,9 @@ public final class StreamPlayerController {
     ///
     /// Attach `ClientSideAdContainerHost(container:)` to this player's
     /// presentation hierarchy when using client-side advertising.
- #if os(iOS)
- public let clientSideAdContainer: ClientSideAdContainer
- #endif
+#if os(iOS) || os(tvOS)
+    public let clientSideAdContainer: ClientSideAdContainer
+#endif
     /// The latest observable playback state.
     public internal(set) var snapshot: PlaybackSnapshot
 
@@ -121,7 +121,7 @@ public final class StreamPlayerController {
             expensiveNetworkPlaybackPolicy: configuration.expensiveNetworkPlaybackPolicy
         )
         self.configuration = configuration
-        #if os(iOS)
+        #if os(iOS) || os(tvOS)
         self.clientSideAdContainer = ClientSideAdContainer()
         #endif
         self.engine = engine
@@ -143,8 +143,8 @@ public final class StreamPlayerController {
         audioPlaybackFocusCoordinator: AudioPlaybackFocusCoordinator? = nil
     ) {
         self.configuration = configuration
-#if os(iOS)
-self.clientSideAdContainer = ClientSideAdContainer()
+#if os(iOS) || os(tvOS)
+        self.clientSideAdContainer = ClientSideAdContainer()
 #endif
         self.engine = engine
         self.renderingPlayer = nil
@@ -166,8 +166,8 @@ self.clientSideAdContainer = ClientSideAdContainer()
         audioPlaybackFocusCoordinator: AudioPlaybackFocusCoordinator? = nil
     ) {
         self.configuration = configuration
-#if os(iOS)
-self.clientSideAdContainer = ClientSideAdContainer()
+#if os(iOS) || os(tvOS)
+        self.clientSideAdContainer = ClientSideAdContainer()
 #endif
         self.engine = engine
         self.renderingPlayer = nil

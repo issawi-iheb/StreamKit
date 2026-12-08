@@ -15,13 +15,13 @@ import Foundation
 @MainActor
 public struct ClientSideAdSessionContext {
 
-    #if os(iOS)
+    #if os(iOS) || os(tvOS)
     public let container: ClientSideAdContainer
     #endif
 
     public let contentPlayer: AVPlayer?
 
-    #if os(iOS)
+    #if os(iOS) || os(tvOS)
     public init(
         container: ClientSideAdContainer,
         contentPlayer: AVPlayer?

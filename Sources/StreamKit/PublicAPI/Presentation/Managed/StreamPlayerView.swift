@@ -1,4 +1,4 @@
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 
 import SwiftUI
 
@@ -18,6 +18,7 @@ public struct StreamPlayerView: View {
     /// The view shuts its session down when removed, after any active PiP ends.
     /// Pass a retained `StreamPlayerSession` instead when the host needs to
     /// manage navigation restoration or keep the session across routes.
+    /// Automatic PiP entry applies on iOS; tvOS uses the system player's PiP controls.
     public init(
         source: MediaSource,
         configuration: PlayerConfiguration = .init(),

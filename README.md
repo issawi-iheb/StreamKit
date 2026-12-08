@@ -1,13 +1,14 @@
 # StreamKit
 
-A reusable Swift media-player SDK for iOS 18+ built with Swift 6.4. StreamKit provides independent playback instances with state observation, track selection, and clean resource management.
+A reusable Swift media-player SDK for iOS 18+ and tvOS 18+ built with Swift 6.4. StreamKit provides independent playback instances with state observation, track selection, and clean resource management. tvOS support is being brought up on `TVossupport/platform-enablement`; package compilation is verified, while Apple TV runtime validation remains open.
 
 ## Requirements
 
 - iOS 18.0 or later
+- tvOS 18.0 or later (support bring-up in progress)
 - Swift 6.4 toolchain
 
-The package and demo require iOS 18 or later. The demo project currently targets iOS 26.5.
+The package supports iOS 18 or later and tvOS 18 support is being validated. The iOS demo currently targets iOS 26.5; the Apple TV showcase has a separate tvOS 18 target.
 
 ## Installation
 
@@ -299,7 +300,7 @@ The stream includes bounded recent history followed by live events. Delivery is 
 
 ### AVFoundation performance metrics
 
-`controller.metrics` and `session.metrics` expose a separate bounded stream backed by Apple's [iOS 18+ AVMetrics API](https://developer.apple.com/documentation/avfoundation/avmetrics). It reports generic resource requests and HLS playlist, segment, and content-key request timings and response details when AVFoundation provides them, startup completion, stalls, variant-switch outcomes, and the final playback summary, including time-weighted average and peak bitrate. Request fields are normalized; URLs, server addresses, headers, rendition identifiers, and raw AVFoundation objects are omitted. Progressive streams may provide generic request metrics without HLS-specific segment events. This is an observability stream, not a replacement for lifecycle diagnostics; it is best-effort and slow subscribers can miss events.
+`controller.metrics` and `session.metrics` expose a separate bounded stream backed by Apple's [AVMetrics API](https://developer.apple.com/documentation/avfoundation/avmetrics), available on iOS 18 and tvOS 18. It reports generic resource requests and HLS playlist, segment, and content-key request timings and response details when AVFoundation provides them, startup completion, stalls, variant-switch outcomes, and the final playback summary, including time-weighted average and peak bitrate. Request fields are normalized; URLs, server addresses, headers, rendition identifiers, and raw AVFoundation objects are omitted. Progressive streams may provide generic request metrics without HLS-specific segment events. This is an observability stream, not a replacement for lifecycle diagnostics; it is best-effort and slow subscribers can miss events.
 
 ```swift
 for await metric in controller.metrics {
@@ -605,15 +606,17 @@ See the [advertising architecture](Documentation/Architecture.md#advertising-arc
 - [Supported Platforms and Release Policy](Documentation/ReleasePolicy.md) - Initial feature scope, API stability, and release gates
 - [Changelog](CHANGELOG.md) - Changes awaiting the next tagged release
 - [Current Branch Code Audit](AUDIT_REPORTS/13_CURRENT_BRANCH_CODE_AUDIT.md) - Current findings, fixed status, and validation limits
-- [Demo Application](Examples/StreamKitDemo/) - Complete integration examples
+- [iOS demo application](Examples/StreamKitDemo/) - Integration examples for iPhone and iPad
+- [tvOS showcase](Examples/StreamKitTVOSShowcase/) - cinematic browse, HLS library, live/DVR, interstitials, custom controls, diagnostics, and independent AVKit players
 
 ## Current Limitations
 
 - iOS 18+ package; iPhone is the initial stable-release device target. iPad is
-  not certified yet. No macOS/tvOS/watchOS package support.
+  not certified yet. tvOS 18 package support is in progress; Apple TV runtime
+  behavior and the demo app are not yet certified. No macOS/watchOS package support.
 - AVFoundation-based playback only
 - No StreamKit-designed custom controls; use the managed AVKit view or build app-owned controls with `StreamVideoView`
-- No ad vendor dependency in core. HLS interstitial monitoring and provider-neutral client-side orchestration are implemented; Google IMA is an optional package. Public IMA and HLS sample flows have been checked on iPhone 12 across the managed, AVKit, and custom video surfaces. Production ad tags and broader device/OS acceptance still need verification.
+- No ad vendor dependency in core. HLS interstitial monitoring and provider-neutral client-side orchestration are implemented; Google IMA is an optional package. The current `StreamKitIMA` package targets iOS and uses Google's iOS IMA package; a tvOS adapter using Google's tvOS IMA package remains separate work. Public IMA and HLS sample flows have been checked on iPhone 12 across the managed, AVKit, and custom video surfaces. Production ad tags and broader device/OS acceptance still need verification.
 - StreamKit does not provide a full playback-controls UI or set a package-wide orientation policy. Pair `StreamVideoView` with `StreamPictureInPictureController` for app-owned controls, or use `StreamAVPlayerView` for AVKit's standard controls. The demo requests landscape for its custom fullscreen mode.
 - No offline download manager or persistent FairPlay key support. Applications
   can play media files already accessible to AVFoundation, but StreamKit does

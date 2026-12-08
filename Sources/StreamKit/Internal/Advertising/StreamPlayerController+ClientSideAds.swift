@@ -63,7 +63,7 @@ extension StreamPlayerController: ClientSideAdHost {
             return
         }
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
         clientSideAdContainer.updateBreakState(
             isActive: adBreak != nil
         )
@@ -127,7 +127,7 @@ extension StreamPlayerController {
         }
 
         do {
-#if os(iOS)
+#if os(iOS) || os(tvOS)
             let context = ClientSideAdSessionContext(
                 container: clientSideAdContainer,
                 contentPlayer: renderingPlayer
@@ -212,7 +212,7 @@ extension StreamPlayerController {
         for generation: UInt64? = nil
     ) {
         guard let coordinator = clientSideAdCoordinator else {
-#if os(iOS)
+#if os(iOS) || os(tvOS)
             clientSideAdContainer.updateBreakState(isActive: false)
 #endif
             return
@@ -227,7 +227,7 @@ extension StreamPlayerController {
         clientSideAdCoordinator = nil
         coordinator.invalidate()
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
         clientSideAdContainer.updateBreakState(isActive: false)
 #endif
     }

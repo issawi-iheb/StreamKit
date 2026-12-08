@@ -5,7 +5,7 @@
 //  Created by Iheb on 13/10/2026.
 //
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 
 import SwiftUI
 import AVFoundation

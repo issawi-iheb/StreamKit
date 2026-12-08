@@ -3,7 +3,7 @@ import Foundation
 
 extension AVFoundationPlaybackEngine {
 
-    @available(macOS 15, iOS 18, *)
+    @available(macOS 15, iOS 18, tvOS 18, *)
     func installMetricsObserver(
         for item: AVPlayerItem,
         engineGeneration: UInt64,
@@ -28,7 +28,7 @@ extension AVFoundationPlaybackEngine {
         }
     }
 
-    @available(macOS 15, iOS 18, *)
+    @available(macOS 15, iOS 18, tvOS 18, *)
     private static func normalizedMetric(
         from event: AVMetricEvent
     ) -> PlaybackMetricEvent.Kind? {
@@ -90,7 +90,7 @@ extension AVFoundationPlaybackEngine {
         return nil
     }
 
-    @available(macOS 15, iOS 18, *)
+    @available(macOS 15, iOS 18, tvOS 18, *)
     private static func resourceMetric(
         _ event: AVMetricMediaResourceRequestEvent,
         resourceType: PlaybackMetricEvent.ResourceType,
@@ -120,7 +120,7 @@ extension AVFoundationPlaybackEngine {
         )
     }
 
-    @available(macOS 15, iOS 18, *)
+    @available(macOS 15, iOS 18, tvOS 18, *)
     private static func mediaType(_ value: AVMediaType) -> PlaybackMetricEvent.MediaType {
         switch value {
         case .video: .video

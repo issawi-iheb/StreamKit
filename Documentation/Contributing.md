@@ -29,7 +29,7 @@ The large controller and engine are split into same-type extension files by resp
 | Internal playback | [`Internal/Playback/`](../Sources/StreamKit/Internal/Playback/) | Playback engine seam, AVFoundation engine, reducer, state coordination, and diagnostic broadcasters. No backend/plugin API is exported. |
 | Internal media | [`Internal/Media/`](../Sources/StreamKit/Internal/Media/) | Authenticated resource loading and FairPlay key-session implementation. |
 | Internal feature coordination | [`Internal/Advertising/`](../Sources/StreamKit/Internal/Advertising/) and [`Internal/Support/`](../Sources/StreamKit/Internal/Support/) | Ad-session coordination, audio interruption plumbing, and PiP waiters. These remain module-internal. |
-| Demo screens | [`StreamKitDemo/`](../Examples/StreamKitDemo/StreamKitDemo/) | Runnable user flows. `PlayerComponents/` contains demo-only controls and shared screen support; [`AxinomFairPlayDemoSupport.swift`](../Examples/StreamKitDemo/StreamKitDemo/AxinomFairPlayDemoSupport.swift) keeps the sample license adapter and diagnostics out of the view. |
+| Demo screens | [`StreamKitDemo/`](../Examples/StreamKitDemo/StreamKitDemo/) and [`StreamKitTVOSShowcase/`](../Examples/StreamKitTVOSShowcase/) | The iOS demo contains the integration routes and shared controls; the separate tvOS app demonstrates AVKit playback and remote-focused custom controls. |
 | Tests | [`StreamKitTests/`](../Tests/StreamKitTests/) | Test folders mirror playback, diagnostics, advertising, media, presentation, and shared test support. |
 
 The directory names do not alter Swift access control. Public declarations remain public in `PublicAPI`; implementation seams and helpers remain internal or private under `Internal` and the test target.
@@ -61,6 +61,17 @@ Run the package tests after changing source behavior:
 swift test
 ```
 
+When changing platform availability or presentation code, cross-build both
+minimum deployment targets:
+
+```sh
+swift build --triple arm64-apple-ios18.0
+swift build --triple arm64-apple-tvos18.0
+```
+
+Cross-builds establish compilation only. Validate remote/focus interaction,
+AVKit presentation, and PiP on an Apple TV before claiming tvOS runtime support.
+
 Build the demo after changing a demo screen or managed presentation flow:
 
 ```sh
@@ -68,6 +79,16 @@ xcodebuild -project Examples/StreamKitDemo/StreamKitDemo.xcodeproj \
   -scheme StreamKitDemo \
   -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+Build the Apple TV showcase when changing tvOS presentation code:
+
+```sh
+xcodebuild -project Examples/StreamKitTVOSShowcase/StreamKitTVOSShowcase.xcodeproj \
+  -scheme StreamKitTVOSShowcase \
+  -sdk appletvsimulator \
+  -destination 'generic/platform=tvOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
 ```
 

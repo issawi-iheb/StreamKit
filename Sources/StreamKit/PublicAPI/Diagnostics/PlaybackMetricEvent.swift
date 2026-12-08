@@ -33,7 +33,7 @@ public struct PlaybackMetricEvent: Equatable, Sendable {
         public let timeWeightedAverageBitrate: Int
         public let timeWeightedPeakBitrate: Int
 
-        @available(macOS 15, iOS 18, *)
+        @available(macOS 15, iOS 18, tvOS 18, *)
         init(_ event: AVMetricPlayerItemPlaybackSummaryEvent) {
             playbackDuration = TimeInterval(event.playbackDuration)
             initialStartupDuration = event.timeSpentInInitialStartup

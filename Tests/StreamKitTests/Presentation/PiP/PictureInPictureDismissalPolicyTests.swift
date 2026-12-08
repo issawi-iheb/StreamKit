@@ -5,7 +5,7 @@
 //  Created by Iheb on 23/10/2026.
 //
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
 
 import Testing
 import AVKit

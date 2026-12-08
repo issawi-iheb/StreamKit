@@ -115,7 +115,7 @@ Public declarations are grouped under `Sources/StreamKit/PublicAPI/` by playback
 - Playback resumes after buffering when intent is `.play`
 - Playback remains paused after buffering when intent is `.pause`
 - State changes are published through playback snapshots
-- Each controller consumes interruption events from an injected `AudioInterruptionSource`. The system adapter owns the iOS notification subscription and translates notifications into small `Sendable` events; the controller applies policy, pauses its own engine, and conditionally resumes when the interruption ends. Resumption requires a prior play intent, the configured policy, and iOS's `shouldResume` indication.
+- Each controller consumes interruption events from an injected `AudioInterruptionSource`. The system adapter owns the iOS/tvOS notification subscription and translates notifications into small `Sendable` events; the controller applies policy, pauses its own engine, and conditionally resumes when the interruption ends. Resumption requires a prior play intent, the configured policy, and the platform's `shouldResume` indication.
 
 ## Audio Session Ownership
 - `AVAudioSession` is process-wide; the host app owns its category, mode, activation, and background-audio capability.
@@ -221,9 +221,11 @@ The managed facade changes the **presentation and session-lifecycle entry point*
 The managed view does not supply DRM credentials or infer whether a URL is live. This is intentional: content type and provider-specific authorization are input configuration, while playback orchestration and AVKit presentation remain SDK responsibilities. Copyable setup examples for each managed option are in the README's [Quick Start](../README.md#quick-start). The demo's managed route uses autoplay for a ready-to-watch VOD example; its bearer and Axinom FairPlay screens use the lower-level controller path to expose those provider workflows and diagnostics. Their configured `MediaSource` values can be passed to `StreamPlayerView(source:)` or a retained `StreamPlayerSession` without changing the DRM/authentication pipeline.
 
 ## Platform Boundary
-- **Platform-independent**: Intent, Phase, Snapshot, Failure enums
-- **Platform-dependent**: Actual AVFoundation integration in player implementation
-- Core architecture remains testable and reusable across Apple platforms
+- StreamKit's playback engine and AVFoundation presentation surfaces build for iOS 18+ and tvOS 18+.
+- SwiftUI managed, AVKit, custom-layer, and PiP APIs are compiled for both platforms; their remote-control, fullscreen, focus, and PiP behavior still needs Apple TV runtime acceptance.
+- The iOS demo app remains iOS-only. [The tvOS showcase](../Examples/StreamKitTVOSShowcase/) demonstrates managed AVKit playback and custom controls using tvOS focus navigation.
+- The optional IMA adapter is a separate package and needs a tvOS-specific adapter/dependency before its tvOS path is supported.
+- macOS and watchOS are not declared package platforms.
 
 ## Diagnostics and logging
 

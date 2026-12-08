@@ -5,7 +5,8 @@ import PackageDescription
 let package = Package(
     name: "StreamKit",
     platforms: [
-        .iOS(.v18)
+        .iOS(.v18),
+        .tvOS(.v18)
     ],
     products: [
         .library(

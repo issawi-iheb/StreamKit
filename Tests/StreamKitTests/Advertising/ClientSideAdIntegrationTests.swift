@@ -31,7 +31,7 @@ struct ClientSideAdIntegrationTests {
         #expect(provider.sessions.count == 2)
         #expect(provider.sessions[0] !== provider.sessions[1])
 
-#if os(iOS)
+#if os(iOS) || os(tvOS)
         #expect(firstController.clientSideAdContainer !== secondController.clientSideAdContainer)
         #expect(provider.contexts[0].container !== provider.contexts[1].container)
 #endif
